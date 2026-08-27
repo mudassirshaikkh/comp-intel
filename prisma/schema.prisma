@@ -1,0 +1,74 @@
+// Compensation Intelligence System — schema
+// Core design: a Company's internal level name (CompanyLevel.name, e.g. "L4",
+// "SDE II") is kept separate from a canonical StandardLevel band, so that
+// comparison/aggregation queries can group by the band rather than by
+// raw, incomparable title strings. This is the concrete implementation of
+// "levels matter more than job titles."
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StandardLevel {
+  ENTRY
+  JUNIOR
+  MID
+  SENIOR
+  STAFF
+  PRINCIPAL
+  DISTINGUISHED
+}
+
+model Company {
+  id             String         @id @default(cuid())
+  name           String
+  normalizedName String         @unique
+  slug           String         @unique
+  levels         CompanyLevel[]
+  salaryEntries  SalaryEntry[]
+  createdAt      DateTime       @default(now())
+}
+
+model CompanyLevel {
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id])
+  name          String
+  standardLevel StandardLevel
+  salaryEntries SalaryEntry[]
+
+  @@unique([companyId, name])
+}
+
+model Role {
+  id            String        @id @default(cuid())
+  title         String        @unique
+  category      String
+  salaryEntries SalaryEntry[]
+}
+
+model SalaryEntry {
+  id                String       @id @default(cuid())
+  companyId         String
+  company           Company      @relation(fields: [companyId], references: [id])
+  companyLevelId    String
+  companyLevel      CompanyLevel @relation(fields: [companyLevelId], references: [id])
+  roleId            String
+  role              Role         @relation(fields: [roleId], references: [id])
+  location          String
+  baseSalary        Int
+  bonus             Int          @default(0)
+  stock             Int          @default(0)
+  totalComp         Int
+  yearsOfExperience Int?
+  dedupeHash        String
+  createdAt         DateTime     @default(now())
+
+  @@index([companyId, companyLevelId, roleId])
+  @@index([dedupeHash])
+}
