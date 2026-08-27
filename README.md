@@ -2,7 +2,7 @@
 
 A compensation intelligence platform focused on **structured, comparable** salary data — built for the AI Software Engineer Internship demo task (Track B, Full Stack).
 
-Live URL: _TODO — add after deployment_
+Live URL: https://comp-intel-gold.vercel.app
 Loom walkthrough: _TODO — add after recording_
 
 ## The core design idea
