@@ -1,10 +1,3 @@
-// Compensation Intelligence System — schema
-// Core design: a Company's internal level name (CompanyLevel.name, e.g. "L4",
-// "SDE II") is kept separate from a canonical StandardLevel band, so that
-// comparison/aggregation queries can group by the band rather than by
-// raw, incomparable title strings. This is the concrete implementation of
-// "levels matter more than job titles."
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
