@@ -65,3 +65,90 @@ model SalaryEntry {
   @@index([companyId, companyLevelId, roleId])
   @@index([dedupeHash])
 }
+
+// ── Tasks module (AI Orbit-style directory of AI use-case "tasks") ──
+// A Task is a job-to-be-done ("Capacity Plan", "Score Resumes", ...). Tools are
+// AI products that solve a given task; the join carries the specific use-case
+// label shown as a filter chip on the task detail page (mirrors aiorbit.club/tasks).
+
+enum TaskDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum PricingTier {
+  FREE
+  FREEMIUM
+  PAID
+}
+
+enum InteractionType {
+  LIKE
+  SAVE
+  SUBSCRIBE
+}
+
+model Task {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  name            String
+  tagline         String
+  description     String
+  category        String
+  icon            String
+  difficulty      TaskDifficulty @default(INTERMEDIATE)
+  pricing         PricingTier    @default(FREE)
+  modelsCount     Int            @default(0)
+  robotsCount     Int            @default(0)
+  devicesCount    Int            @default(0)
+  likeCount       Int            @default(0)
+  saveCount       Int            @default(0)
+  subscriberCount Int            @default(0)
+  featured        Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+
+  tools        TaskTool[]
+  interactions TaskInteraction[]
+
+  @@index([category])
+}
+
+model Tool {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  name      String
+  tagline   String
+  icon      String
+  pricing   PricingTier @default(FREE)
+  url       String?
+  tasks     TaskTool[]
+  createdAt DateTime    @default(now())
+}
+
+model TaskTool {
+  id      String @id @default(cuid())
+  taskId  String
+  task    Task   @relation(fields: [taskId], references: [id])
+  toolId  String
+  tool    Tool   @relation(fields: [toolId], references: [id])
+  useCase String
+  rank    Int    @default(0)
+
+  @@unique([taskId, toolId])
+  @@index([taskId, useCase])
+}
+
+// Anonymous like/save/subscribe toggles, keyed by a client id cookie (see
+// src/lib/tasks/client-id.ts) instead of an auth account — same v1 scope cut
+// as SalaryEntry submission ("no authentication", see README).
+model TaskInteraction {
+  id        String           @id @default(cuid())
+  taskId    String
+  task      Task             @relation(fields: [taskId], references: [id])
+  clientId  String
+  type      InteractionType
+  createdAt DateTime         @default(now())
+
+  @@unique([taskId, clientId, type])
+}
